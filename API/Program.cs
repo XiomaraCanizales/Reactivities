@@ -10,11 +10,24 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
     opt.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
 }
 );
+//builder.Services.AddCors();
+
+builder.Services.AddCors(opt =>
+{
+    opt.AddPolicy("CorsPolicy", policy =>
+    {
+        policy.AllowAnyMethod()
+              .AllowAnyHeader()
+              .WithOrigins("http://localhost:3000", "https://localhost:3000"); // Define the origins in the policy
+    });
+});
+
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-app.MapControllers();
+app.UseCors("CorsPolicy");
+app.MapControllers(); 
 
 using var scope = app.Services.CreateScope();
 var services = scope.ServiceProvider;
